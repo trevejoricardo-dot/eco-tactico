@@ -1,0 +1,12 @@
+plugins { id "com.android.application" }
+android {
+    namespace "com.ecotactico.game"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.ecotactico.game"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+}
