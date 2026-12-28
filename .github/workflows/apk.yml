@@ -9,6 +9,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
+      - name: Descargar PeerJS (juego online)
+        run: curl -fsSL https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js -o app/src/main/assets/peerjs.min.js
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: EcoTactico-apk, path: app/build/outputs/apk/debug/app-debug.apk }
