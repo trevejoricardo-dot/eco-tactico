@@ -6,7 +6,15 @@ android {
         applicationId "com.ecotactico.game"
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName "0.13"
+        versionCode 14
+        versionName "0.14"
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            signingConfig signingConfigs.debug
+        }
     }
 }
