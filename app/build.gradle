@@ -6,15 +6,24 @@ android {
         applicationId "com.ecotactico.game"
         minSdk 24
         targetSdk 34
-        versionCode 15
-        versionName "0.15"
+        versionCode 16
+        versionName "0.16"
+    }
+    signingConfigs {
+        // Clave fija (visible en el repositorio a propósito) para instalar encima sin desinstalar
+        fija {
+            storeFile file("eco.keystore")
+            storePassword "ecotactico"
+            keyAlias "eco"
+            keyPassword "ecotactico"
+        }
     }
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.fija
         }
     }
 }
