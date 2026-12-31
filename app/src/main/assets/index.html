@@ -202,6 +202,9 @@ nav{padding:2px max(8px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area
 #ititle{top:5%}#intro #ititle h1{font-size:clamp(34px,13vh,72px)}#ititle h1 span{display:inline-block;margin:0 .16em}
 #intro{padding-bottom:14px;gap:8px}#intro.ready b{font-size:15px;padding:10px 26px}
 }
+#smis{display:grid;gap:8px}#mis button:disabled,#smis button:disabled{opacity:1}#mis i,#smis i{display:block;height:6px;margin-top:6px;background:#000a;border-radius:3px;overflow:hidden}#mis i b,#smis i b{display:block;height:100%;background:#5fe08a}#mis .done,#smis .done{border-color:#5fe08a}
+#sleft{color:var(--acc);white-space:nowrap;text-transform:none}#mcard .sec{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid #ffffff1c;padding-top:4px}#mcard .sec em{font-style:normal;color:var(--acc)}
+@media (orientation:landscape) and (max-height:600px){#smis{grid-template-columns:repeat(3,minmax(0,1fr))}#mcard{row-gap:5px;padding:5px 10px}}
 </style>
 <div id="g">
 <div id="intro" role="button" tabindex="0" aria-label="Eco Táctico. Toca para empezar"><canvas id="ic" aria-hidden="true"></canvas><div id="ititle"><h1 aria-hidden="true"><span><i style="animation-delay:1.10s">E</i><i style="animation-delay:1.17s">C</i><i style="animation-delay:1.24s">O</i></span><span><i style="animation-delay:1.31s">T</i><i style="animation-delay:1.38s">Á</i><i style="animation-delay:1.45s">C</i><i style="animation-delay:1.52s">T</i><i style="animation-delay:1.59s">I</i><i style="animation-delay:1.66s">C</i><i style="animation-delay:1.73s">O</i></span></h1><p>Escucha · Apunta · Embosca</p></div><div id="iload"><div><u></u></div><small></small></div><b>TOCA PARA EMPEZAR</b></div>
@@ -247,7 +250,7 @@ nav{padding:2px max(8px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area
 <h2>Copia de seguridad</h2><p>Si desinstalas la app se borra todo. Copia este código y guárdalo en tus notas para recuperar monedas, armas y mejoras.</p>
 <textarea id="bk" rows="3" aria-label="Código de copia de seguridad" placeholder="Pega aquí tu código para restaurar" spellcheck="false" autocomplete="off"></textarea>
 <div class="row"><button id="bkCopy">Copiar mi código</button><button id="bkLoad">Restaurar código</button></div><p id="bkMsg" aria-live="polite"></p></section>
-<section id="vMis" hidden><h1>Misiones diarias</h1><p>Se cobran solas al completarlas y se renuevan cada día.</p><div id="mis"></div></section>
+<section id="vMis" hidden><h1>Misiones</h1><p>Se cobran solas al completarlas. Cuentan las partidas que terminas.</p><h2>Diarias · se renuevan cada día</h2><div id="mis"></div><h2>Secundarias · 3 días <span id="sleft"></span></h2><div id="smis"></div></section>
 <section id="vWheel" hidden><h1>Ruleta diaria</h1><p>Una tirada gratis al día. Los 8 premios tienen la misma probabilidad.</p><div id="wbox"><i></i><canvas id="w" width="520" height="520"></canvas></div><button id="spin"></button><p id="prize" aria-live="polite"></p></section>
 </div></div>
 <div class="scr" id="end" hidden><div class="in"><h1 id="res"></h1><canvas id="win" width="360" height="300" aria-hidden="true"></canvas><p id="stats"></p><div id="board"></div><button id="again">Volver al menú</button></div></div>
@@ -558,11 +561,18 @@ function packs(){
 const toCode=()=>"ECO1."+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
 function fromCode(txt){try{if(!txt.startsWith("ECO1."))return false;const v=JSON.parse(decodeURIComponent(escape(atob(txt.slice(5)))));if(!Number.isFinite(v.coins)||v.coins<0)return false;
  const obj=o=>o&&typeof o=="object"&&!Array.isArray(o)?o:{},list=a=>Array.isArray(a)?a.filter(x=>typeof x=="string"):[];
- Object.assign(save,{coins:Math.floor(v.coins),owned:Object.fromEntries(Object.keys(HE).map(h=>[h,list(v.owned?.[h])])),skin:obj(v.skin),up:obj(v.up),wup:obj(v.wup),gun:obj(v.gun),att:obj(v.att),guns:list(v.guns),parts:list(v.parts),spin:String(v.spin||"")});if(v.ms&&Array.isArray(v.ms.v))save.ms=v.ms;keep();return true}catch(e){return false}}
+ Object.assign(save,{coins:Math.floor(v.coins),owned:Object.fromEntries(Object.keys(HE).map(h=>[h,list(v.owned?.[h])])),skin:obj(v.skin),up:obj(v.up),wup:obj(v.wup),gun:obj(v.gun),att:obj(v.att),guns:list(v.guns),parts:list(v.parts),spin:String(v.spin||"")});if(v.ms&&Array.isArray(v.ms.v))save.ms=v.ms;if(v.sm&&Array.isArray(v.sm.v)&&Array.isArray(v.sm.maps)&&Number.isFinite(v.sm.end))save.sm=v.sm;keep();return true}catch(e){return false}}
 $("bkCopy").onclick=()=>{const el=$("bk");el.value=toCode();el.focus();el.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}$("bkMsg").textContent=ok?"Código copiado. Pégalo en tus notas.":"Mantén pulsado el código para copiarlo."};
 $("bkLoad").onclick=()=>{const ok=fromCode($("bk").value.replace(/\s/g,""));if(ok)refresh();$("bkMsg").textContent=ok?"Partida restaurada.":"Ese código no es válido."};
 const MIS=[["Consigue 5 eliminaciones",5,60],["Juega 3 partidas",3,50],["Gana 1 partida",1,80]];
 function missions(){if(save.ms?.d!==today())save.ms={d:today(),v:[0,0,0]};return save.ms.v}
+// misiones secundarias: duran 3 días desde que aparecen
+const SMIS=[["Consigue 30 eliminaciones",30,200,"Bajas"],["Juega 12 partidas",12,180,"Partidas"],["Gana 6 partidas",6,300,"Victorias"],["Completa 2 rescates",2,250,"Rescates"],["Juega en los 4 mapas",4,220,"Mapas"]],SDAYS=3;
+const SLIFE=SDAYS*864e5;
+function side(){const now=Date.now(),m=save.sm;if(!m||!Array.isArray(m.v)||!(m.end>now&&m.end-now<=SLIFE)){save.sm={end:now+SLIFE,v:[0,0,0,0,0],maps:[]};keep()}return save.sm}
+function timeLeft(){const h=Math.ceil((side().end-Date.now())/36e5);return h<24?h+" h":Math.floor(h/24)+" d "+h%24+" h"}
+function sideProgress(kills,win,mode,map_){const m=side();if(!m.maps.includes(map_))m.maps.push(map_);const add=[kills,1,win?1:0,win&&mode=="res"?1:0,0];let got=0;
+ SMIS.forEach(([,goal,pay],i)=>{const before=m.v[i]||0,now=Math.min(goal,i==4?m.maps.length:before+add[i]);m.v[i]=now;if(before<goal&&now>=goal)got+=pay});save.coins+=got;return got}
 function progress(add){const v=missions();let got=0;MIS.forEach(([,goal,pay],i)=>{if(v[i]<goal&&(v[i]=Math.min(goal,v[i]+add[i]))>=goal)got+=pay});save.coins+=got;return got}
 let shopHero=sel.h,upHero=sel.h,spinning=false;
 function card(el,html,off,act,on){const b=document.createElement("button");b.innerHTML=html;b.disabled=off;if(on!==undefined)b.setAttribute("aria-pressed",on);b.onclick=act;el.append(b)}
@@ -573,7 +583,7 @@ function refresh(){
  {const id=gunOf(sel.h),u=mine(sel.h);
   $("wcard").innerHTML=`<img alt="" src="${gunImg(id,u.att)}"><span><b>${GUNS[id].n}</b><small>${GUNS[id].t}</small></span><span class="am"><img alt="" src="${ammoImg(id)}"><small>${CAL[id][0]} · ${u.mag}</small></span>`;
   $("hstats").innerHTML=[["Vida",u.max],["Velocidad",Math.round(u.sp)],["Daño",Math.round(u.dmg)]].map(([n,v])=>`<em>${n} <b>${v}</b></em>`).join("")}
- $("mcard").innerHTML=missions().map((n,i)=>`<span>${["Bajas","Partidas","Victoria"][i]} ${n}/${MIS[i][1]}<i><b style="width:${n/MIS[i][1]*100}%"></b></i></span>`).join("");
+ $("mcard").innerHTML=missions().map((n,i)=>`<span>${["Bajas","Partidas","Victoria"][i]} ${n}/${MIS[i][1]}<i><b style="width:${n/MIS[i][1]*100}%"></b></i></span>`).join("")+`<span class="sec">Secundarias ${side().v.filter((n,i)=>n>=SMIS[i][1]).length}/5 <em>⏳ ${timeLeft()}</em></span>`;
  picker($("shopH"),shopHero,h=>shopHero=h);picker($("upH"),upHero,h=>upHero=h);
  const h=shopHero,list=$("skins");list.innerHTML="";
  for(const k of[{id:"",name:"Original",cost:0},...SKINS[h]]){
@@ -583,7 +593,8 @@ function refresh(){
  const u=$("ups");u.innerHTML="";
  UPS.forEach(([n,d],i)=>{const l=lvl(upHero,i),cost=100*(l+1),max=l>=MAXL;
   card(u,`${n} <em class="pips">${"●".repeat(l)+"○".repeat(MAXL-l)}</em><small>${d}</small><small class="price">${max?"Al máximo":"Mejorar por ● "+cost}</small>`,max||save.coins<cost,()=>{save.coins-=cost;const a=lv5(save.up[upHero],7);a[i]=l+1;save.up[upHero]=a;keep();refresh()})});
- $("mis").innerHTML=missions().map((n,i)=>{const[t,goal,pay]=MIS[i];return`<button disabled>${t}<small>${n>=goal?"Completada":n+"/"+goal} · ● ${pay}</small></button>`}).join("");
+ const mcards=(list,v)=>v.map((n,i)=>{const[t,goal,pay]=list[i];return`<button disabled class="${n>=goal?"done":""}">${t}<small>${n>=goal?"✔ Completada":n+"/"+goal} · ● ${pay}</small><i><b style="width:${Math.min(100,n/goal*100)}%"></b></i></button>`}).join("");
+ $("mis").innerHTML=mcards(MIS,missions());$("smis").innerHTML=mcards(SMIS,side().v);$("sleft").textContent="⏳ Quedan "+timeLeft();
  picker($("netH"),sel.h,h=>{sel.h=h;sendMe()});
  arsenal();packs();loadout();
  $("spin").disabled=spinning||save.spin==today();$("spin").textContent=save.spin==today()?"Vuelve mañana":"Girar";
@@ -672,7 +683,7 @@ function start(roster,myIndex,netMap){
 function finish(win){running=false;pause(false);
  {const mt=ME().team,l=units.filter(u=>!u.guard).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);
   $("board").innerHTML="<table><tr><th>"+MD().n+"</th><th>Bajas</th><th>Caídas</th></tr>"+l.map((u,i)=>`<tr class="${u==ME()?"me":u.team==mt?"al":"en"}"><td>${i==0&&u.kills?"★ ":""}${u.hero}${u==ME()?" (tú)":""}</td><td>${u.kills}</td><td>${u.deaths}</td></tr>`).join("")+"</table>"}
- const killsMe=ME().kills,deathsMe=ME().deaths,gain=30+5*killsMe+(win?50:0);save.coins+=gain;const bonus=progress([killsMe,1,win?1:0]);keep();$("hud").hidden=true;$("end").hidden=false;$("res").textContent=win?"Victoria":"Derrota";$("stats").textContent=`Tus eliminaciones: ${killsMe}. Veces eliminado: ${deathsMe}. Duración: ${t|0} s. Ganas ${gain} monedas.${bonus?` Misiones: +${bonus}.`:""}`}
+ const killsMe=ME().kills,deathsMe=ME().deaths,gain=30+5*killsMe+(win?50:0);save.coins+=gain;const bonus=progress([killsMe,1,win?1:0])+sideProgress(killsMe,win,sel.m,mapId);keep();$("hud").hidden=true;$("end").hidden=false;$("res").textContent=win?"Victoria":"Derrota";$("stats").textContent=`Tus eliminaciones: ${killsMe}. Veces eliminado: ${deathsMe}. Duración: ${t|0} s. Ganas ${gain} monedas.${bonus?` Misiones: +${bonus}.`:""}`}
 
 const buzz=ms=>{if(save.buzz!==false)try{navigator.vibrate?.(ms)}catch(e){}};
 let hitM=null;
